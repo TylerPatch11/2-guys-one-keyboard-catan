@@ -1,0 +1,6 @@
+#FileLock
+#Mon Oct 05 16:10:04 MDT 2026
+hostName=localhost
+id=1a10e1dea610af706c46b1785ce022229961b1a6432
+method=file
+server=localhost\:56431

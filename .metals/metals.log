@@ -1,0 +1,5 @@
+2026.10.05 16:10:00 INFO  Started: Metals version 1.6.9 in folders 'C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan' for client Visual Studio Code 1.140.0.
+2026.10.05 16:10:00 INFO  time: initialize in 0.17s
+2026.10.05 16:10:00 INFO  Memory monitor started
+2026.10.05 16:10:03 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.10.05 16:10:04 WARN  no build target for: C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\GameBuilder.java
