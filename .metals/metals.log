@@ -3,3 +3,33 @@
 2026.10.05 16:10:00 INFO  Memory monitor started
 2026.10.05 16:10:03 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
 2026.10.05 16:10:04 WARN  no build target for: C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\GameBuilder.java
+2026.10.05 16:10:04 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\HexTileFactory.java. Using fallback presentation compiler.
+2026.10.05 16:10:04 WARN  no build target for: C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\HexTileFactory.java
+2026.10.05 16:10:04 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\GamePieceFactory.java. Using fallback presentation compiler.
+2026.10.05 16:10:04 WARN  no build target for: C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\GamePieceFactory.java
+2026.10.05 16:10:04 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\DevelopmentCardFactory.java. Using fallback presentation compiler.
+2026.10.05 16:10:05 WARN  no build target for: C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\setup\DevelopmentCardFactory.java
+2026.10.05 16:13:01 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\domain\DevelopmentCardType.java. Using fallback presentation compiler.
+2026.10.05 16:13:01 WARN  no build target for: C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\domain\DevelopmentCardType.java
+Oct 05, 2026 4:13:01 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 1
+2026.10.05 16:13:01 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\domain\DevelopmentCardType.java. Using fallback presentation compiler.
+2026.10.05 16:13:01 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\domain\DevelopmentCardType.java. Using fallback presentation compiler.
+2026.10.05 16:13:01 INFO  no build target found for C:\Users\pacci\OOP-projects\2-guys-one-keyboard-catan\src\main\java\com\twoguysonekeyboard\catan\domain\DevelopmentCardType.java. Using fallback presentation compiler.
+2026.10.06 20:22:24 INFO  Shutting down server
+2026.10.06 20:22:24 INFO  Memory monitor stopped
+2026.10.06 20:22:24 INFO  shutting down Metals
+2026.10.06 20:22:24 INFO  Exiting server
+2026.10.06 20:22:24 ERROR Unexpected error initializing server: 
+org.eclipse.lsp4j.jsonrpc.ResponseErrorException: Request window/showMessageRequest failed with message: Canceled
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.handleResponse(RemoteEndpoint.java:214)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.consume(RemoteEndpoint.java:198)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.handleMessage(StreamMessageProducer.java:189)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.listen(StreamMessageProducer.java:97)
+	at org.eclipse.lsp4j.jsonrpc.json.ConcurrentMessageProcessor.run(ConcurrentMessageProcessor.java:97)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.lang.Thread.run(Thread.java:1474)
+
