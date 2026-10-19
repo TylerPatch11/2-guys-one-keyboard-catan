@@ -1,7 +1,9 @@
 package catan.resources;
 
 public class ResourceBank {
-        private ResourceInventory supply;
+    private static final int MAX_AMOUNT_OF_RESOURCE_TYPE = 19;
+    
+    private ResourceInventory supply = new ResourceInventory();
 
     public Boolean canPlay(ResourceType resource, int amount){
 
@@ -11,7 +13,7 @@ public class ResourceBank {
 
     }
 
-    public void collec (Map<ResourceType, integer> cards){
+    public void collect (Map<ResourceType, integer> cards){
 
     }
 }
