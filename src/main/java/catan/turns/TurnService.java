@@ -1,47 +1,56 @@
 package catan.turns;
 
+import java.util.Random;
+import catan.Game;
+import catan.Player;
+import catan.board.HexTile;
+import catan.board.Intersection;
+import catan.board.Edge;
+import catan.resources.ResourceInventory;
+import catan.cards.DevelopmentCardType;
+
 public class TurnService {
     private Game game;
-    private Random random = new Random;
+    private Random random = new Random();
 
     public int rollDice(){
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     private void produceResources(int roll){
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public void discard(Player p, ResourceInventory cards){
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    public moveRobber(HexTile hex, Player victim){
-
+    public void moveRobber(HexTile hex, Player victim){
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public void buildRoad(Edge edge){
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public void buildSettlement(Intersection spot){
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    public void buildCity(InterSection spot){ //might be better to make citys and settlements stratagies to switch their type easier
-
+    public void buildCity(Intersection spot){ //might be better to make citys and settlements stratagies to switch their type easier
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public void buyDevelopmentCard(){
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public void playDevelopmentCard(DevelopmentCardType card){ //could even use the strat pattern for dev cards maybe
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public void endTurn(){
-        
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
 }

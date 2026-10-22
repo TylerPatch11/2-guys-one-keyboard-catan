@@ -6,7 +6,7 @@ public enum DevelopmentCardType {
     private int copiesInDeck;
 
     public int getCopiesInDeck(){
-        
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
 }
