@@ -1,6 +1,6 @@
 package catan.turns;
 
-import java.util.Random;
+import catan.Dice;
 import catan.Game;
 import catan.Player;
 import catan.board.HexTile;
@@ -11,10 +11,15 @@ import catan.cards.DevelopmentCardType;
 
 public class TurnService {
     private Game game;
-    private Random random = new Random();
+    private final Dice dice;
+
+    public TurnService(Game game, Dice dice){
+        this.game = game;
+        this.dice = dice;
+    }
 
     public int rollDice(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        return dice.roll();
     }
 
     private void produceResources(int roll){

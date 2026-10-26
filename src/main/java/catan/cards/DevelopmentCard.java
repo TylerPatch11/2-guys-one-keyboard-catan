@@ -3,7 +3,7 @@ package catan.cards;
 public class DevelopmentCard {
     private DevelopmentCardType type;
     private int turnBought;
-    private Boolean played;
+    private boolean played;
 
     public DevelopmentCard(DevelopmentCardType type) {
         this.type = type;
@@ -19,13 +19,13 @@ public class DevelopmentCard {
     }
 
     public Boolean canBePlayed(int currentTurn){
-        if(currentTurn == turnBought-1 && type != DevelopmentCardType.VICTORY_POINT){
+        if(currentTurn > turnBought && type != DevelopmentCardType.VICTORY_POINT && !played){
             return true;
         }
         return false;
     }
 
     public void markPlayed(){
-        this.played = false;
+        this.played = true;
     }
 }
