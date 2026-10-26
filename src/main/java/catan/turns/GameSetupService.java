@@ -14,8 +14,8 @@ public class GameSetupService {
 
     private int step;
 
-    public Player getCurrentPlacer(){
-        throw new UnsupportedOperationException("Not implemented yet");
+    public Player getCurrentPlacer(int playerNumber){
+        return placementOrder.get(playerNumber);
     }
 
     public void placeSettlement(Intersection spot){

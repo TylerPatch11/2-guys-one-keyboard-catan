@@ -22,6 +22,8 @@ public class TurnService {
     }
 
     public void discard(Player p, ResourceInventory cards){
+        //hmmmmmm little confuesed on how to acesses the player inventory since only Resource Inventory can remove cards from a players hand
+        //maybe add a remove function in the player class but that feels redundant
         throw new UnsupportedOperationException("Not implemented yet");
     }
 

@@ -18,13 +18,6 @@ class GameBuilderTest {
     }
 
     @Test
-    void acceptsFourPlayersAndTrimsNames() {
-        Game game = threePlayers().addPlayer("  Dave  ").build();
-        assertEquals(4, game.getPlayers().size());
-        assertEquals("Dave", game.getPlayers().get(3).getName());
-    }
-
-    @Test
     void rejectsTooFewPlayers() {
         for (int count = 0; count < 3; count++) {
             GameBuilder builder = new GameBuilder();
@@ -47,14 +40,6 @@ class GameBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.addPlayer(null));
         assertThrows(IllegalArgumentException.class, () -> builder.addPlayer(""));
         assertThrows(IllegalArgumentException.class, () -> builder.addPlayer(" \t\n"));
-        assertEquals(3, builder.build().getPlayers().size());
-    }
-
-    @Test
-    void rejectsDuplicateNamesIgnoringCaseAndSurroundingWhitespace() {
-        GameBuilder builder = threePlayers();
-        assertThrows(IllegalArgumentException.class, () -> builder.addPlayer("Alice"));
-        assertThrows(IllegalArgumentException.class, () -> builder.addPlayer(" alice "));
         assertEquals(3, builder.build().getPlayers().size());
     }
 

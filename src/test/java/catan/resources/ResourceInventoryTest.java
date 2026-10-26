@@ -25,17 +25,17 @@ class ResourceInventoryTest {
     @Test
     void newInventoryIsEmpty() {
         for (ResourceType type : ResourceType.values()) {
-            assertEquals(0, inventory.count(type), type + " should start at 0");
+            assertEquals(0, inventory.amountOfCards(type), type + " should start at 0");
         }
-        assertEquals(0, inventory.total());
+        assertEquals(0, inventory.totalAmountOfCards());
     }
 
     @Test
     void addIncreasesOnlyThatType() {
         inventory.add(ResourceType.BRICK, 2);
 
-        assertEquals(2, inventory.count(ResourceType.BRICK));
-        assertEquals(0, inventory.count(ResourceType.WOOD));
+        assertEquals(2, inventory.amountOfCards(ResourceType.BRICK));
+        assertEquals(0, inventory.amountOfCards(ResourceType.WOOD));
     }
 
     @Test
@@ -43,7 +43,7 @@ class ResourceInventoryTest {
         inventory.add(ResourceType.ORE, 1);
         inventory.add(ResourceType.ORE, 2);
 
-        assertEquals(3, inventory.count(ResourceType.ORE));
+        assertEquals(3, inventory.amountOfCards(ResourceType.ORE));
     }
 
     @Test
@@ -51,7 +51,7 @@ class ResourceInventoryTest {
         inventory.add(ResourceType.BRICK, 2);
         inventory.add(ResourceType.ORE, 3);
 
-        assertEquals(5, inventory.total());
+        assertEquals(5, inventory.totalAmountOfCards());
     }
 
     @Test
@@ -67,7 +67,7 @@ class ResourceInventoryTest {
 
         inventory.remove(ResourceType.WHEAT, 2);
 
-        assertEquals(1, inventory.count(ResourceType.WHEAT));
+        assertEquals(1, inventory.amountOfCards(ResourceType.WHEAT));
     }
 
     @Test
@@ -75,7 +75,7 @@ class ResourceInventoryTest {
         inventory.add(ResourceType.WHEAT, 1);
 
         assertThrows(IllegalArgumentException.class, () -> inventory.remove(ResourceType.WHEAT, 2));
-        assertEquals(1, inventory.count(ResourceType.WHEAT));
+        assertEquals(1, inventory.amountOfCards(ResourceType.WHEAT));
     }
 
     // --- containsAll / removeAll (paying a build cost) ---
@@ -86,7 +86,7 @@ class ResourceInventoryTest {
         inventory.add(ResourceType.WOOD, 2);
         Map<ResourceType, Integer> roadCost = Map.of(ResourceType.BRICK, 1, ResourceType.WOOD, 1);
 
-        assertTrue(inventory.containsAll(roadCost));
+        assertTrue(inventory.canAfford(roadCost));
     }
 
     @Test
@@ -94,12 +94,12 @@ class ResourceInventoryTest {
         inventory.add(ResourceType.BRICK, 1);
         Map<ResourceType, Integer> roadCost = Map.of(ResourceType.BRICK, 1, ResourceType.WOOD, 1);
 
-        assertFalse(inventory.containsAll(roadCost));
+        assertFalse(inventory.canAfford(roadCost));
     }
 
     @Test
     void containsAllIsTrueForAnEmptyCost() {
-        assertTrue(inventory.containsAll(Map.of()));
+        assertTrue(inventory.canAfford(Map.of()));
     }
 
     @Test
@@ -110,8 +110,8 @@ class ResourceInventoryTest {
 
         inventory.removeAll(cityCost);
 
-        assertEquals(1, inventory.count(ResourceType.WHEAT));
-        assertEquals(0, inventory.count(ResourceType.ORE));
+        assertEquals(1, inventory.amountOfCards(ResourceType.WHEAT));
+        assertEquals(0, inventory.amountOfCards(ResourceType.ORE));
     }
 
     @Test
@@ -121,8 +121,8 @@ class ResourceInventoryTest {
         Map<ResourceType, Integer> cityCost = Map.of(ResourceType.WHEAT, 2, ResourceType.ORE, 3);
 
         assertThrows(IllegalArgumentException.class, () -> inventory.removeAll(cityCost));
-        assertEquals(2, inventory.count(ResourceType.WHEAT), "a failed payment must not spend anything");
-        assertEquals(2, inventory.count(ResourceType.ORE));
+        assertEquals(2, inventory.amountOfCards(ResourceType.WHEAT), "a failed payment must not spend anything");
+        assertEquals(2, inventory.amountOfCards(ResourceType.ORE));
     }
 
     // --- removeRandom (robber steal) ---
@@ -134,7 +134,7 @@ class ResourceInventoryTest {
         ResourceType stolen = inventory.removeRandom(new Random(42));
 
         assertEquals(ResourceType.ORE, stolen);
-        assertEquals(0, inventory.total());
+        assertEquals(0, inventory.totalAmountOfCards());
     }
 
     @Test
@@ -146,9 +146,9 @@ class ResourceInventoryTest {
 
         assertTrue(stolen == ResourceType.BRICK || stolen == ResourceType.SHEEP,
                 "can only steal a type the inventory holds");
-        assertEquals(2, inventory.total());
+        assertEquals(2, inventory.totalAmountOfCards());
         int heldBefore = (stolen == ResourceType.BRICK) ? 2 : 1;
-        assertEquals(heldBefore - 1, inventory.count(stolen));
+        assertEquals(heldBefore - 1, inventory.amountOfCards(stolen));
     }
 
     @Test

@@ -10,18 +10,22 @@ public class DevelopmentCard {
     }
 
     public DevelopmentCardType getType(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        return type;
     }
 
     public void markBought(int turn){
-        throw new UnsupportedOperationException("Not implemented yet");
+        this.turnBought = turn;
+        this.played = false;
     }
 
     public Boolean canBePlayed(int currentTurn){
-        throw new UnsupportedOperationException("Not implemented yet");
+        if(currentTurn == turnBought-1 && type != DevelopmentCardType.VICTORY_POINT){
+            return true;
+        }
+        return false;
     }
 
     public void markPlayed(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        this.played = false;
     }
 }

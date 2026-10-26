@@ -35,7 +35,7 @@ class ResourceBankTest {
     void payOutMovesCardsFromTheBankToThePlayer() {
         bank.payOut(player, ResourceType.ORE, 2);
 
-        assertEquals(2, player.getHand().count(ResourceType.ORE));
+        assertEquals(2, player.getHand().amountOfCards(ResourceType.ORE));
         assertTrue(bank.canPay(ResourceType.ORE, 17));
         assertFalse(bank.canPay(ResourceType.ORE, 18));
     }
@@ -45,14 +45,14 @@ class ResourceBankTest {
         bank.payOut(player, ResourceType.ORE, 2);
 
         assertTrue(bank.canPay(ResourceType.BRICK, 19));
-        assertEquals(2, player.getHand().total());
+        assertEquals(2, player.getHand().totalAmountOfCards());
     }
 
     @Test
     void payingOutMoreThanTheSupplyThrowsAndPaysNothing() {
         assertThrows(IllegalArgumentException.class, () -> bank.payOut(player, ResourceType.ORE, 20));
 
-        assertEquals(0, player.getHand().count(ResourceType.ORE));
+        assertEquals(0, player.getHand().amountOfCards(ResourceType.ORE));
         assertTrue(bank.canPay(ResourceType.ORE, 19));
     }
 
