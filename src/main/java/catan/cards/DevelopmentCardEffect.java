@@ -1,7 +1,7 @@
 package catan.cards;
+import catan.turns.TurnService;
 
 interface DevelopmentCardEffect {
-    
-   public void playDevelopmentCard();
-
+    void playDevelopmentCard(TurnService turns, PlayerChoices choices);
 }
+

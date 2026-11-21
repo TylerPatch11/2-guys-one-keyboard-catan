@@ -1,5 +1,7 @@
 package catan.turns;
 
+import java.util.Random;
+
 import catan.Dice;
 import catan.Game;
 import catan.Player;
@@ -7,11 +9,14 @@ import catan.board.HexTile;
 import catan.board.Intersection;
 import catan.board.Edge;
 import catan.resources.ResourceInventory;
+import catan.resources.ResourceType;
 import catan.cards.DevelopmentCardType;
+import catan.board.Robber;
 
 public class TurnService {
     private Game game;
     private final Dice dice;
+    private Robber robber;
 
     public TurnService(Game game, Dice dice){
         this.game = game;
@@ -33,8 +38,13 @@ public class TurnService {
     }
 
     public void moveRobber(HexTile hex, Player victim){
-        throw new UnsupportedOperationException("Not implemented yet");
+        robber.moveRobberHex(hex);
+        if (victim != null && victim.getHand().totalAmountOfCards() > 0) {
+            ResourceType stolen = victim.getHand().removeRandom(random);
+            game.getCurrentPlayer().getHand().add(stolen, 1);
+        }
     }
+
 
     public void buildRoad(Edge edge){
         throw new UnsupportedOperationException("Not implemented yet");
