@@ -10,7 +10,7 @@ public interface PlayerChoices {
     public HexTile chooseRobberHex();
     public Player chooseVictim(HexTile hex);
 
-//mono  yop will call this fucntion 2 times to choose each resource
+//mono  yop calls this
     public ResourceType chooseResource();
 
 //road build

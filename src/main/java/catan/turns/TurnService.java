@@ -45,6 +45,18 @@ public class TurnService {
         }
     }
 
+    public void monopolize(ResourceType type){
+        Player current = game.getCurrentPlayer();
+        for (Player other : game.getPlayers()) {
+            if (other == current) continue;
+            int amount = other.getHand().amountOfCards(type);
+            if (amount > 0) {
+                other.getHand().remove(type, amount);
+                current.getHand().add(type, amount);
+            }
+        }
+    }
+
 
     public void buildRoad(Edge edge){
         throw new UnsupportedOperationException("Not implemented yet");
