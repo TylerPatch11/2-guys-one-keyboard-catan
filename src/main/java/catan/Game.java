@@ -1,16 +1,19 @@
 package catan;
 
 import java.util.List;
+import catan.board.Board;
 import catan.resources.ResourceBank;
 
 public class Game {
     private final List<Player> players;
     private final ResourceBank bank;
+    private final Board board;
     private int currentPlayerIndex = 0;
 
-    Game(List<Player> players, ResourceBank bank) {
+    Game(List<Player> players, ResourceBank bank, Board board) {
         this.players = List.copyOf(players);
         this.bank = bank;
+        this.board = board;
     }
 
     public Player getCurrentPlayer() {
@@ -27,5 +30,9 @@ public class Game {
 
     public ResourceBank getBank() {
         return bank;
+    }
+
+    public Board getBoard() {
+        return board;
     }
 }

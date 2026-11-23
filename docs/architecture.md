@@ -17,7 +17,7 @@ These are design boundaries, not a requirement to create a class for every noun.
 
 ### Builder
 
-Use a builder when a complete board or game setup requires several related choices and validation before it is usable. A board builder can collect tiles, number tokens, ports, and player setup, then validate invariants and produce a ready setup. It should not become a second owner of game rules or mutable runtime state.
+Use a builder when a complete board or game setup requires several related choices and validation before it is usable. A board builder can collect tiles, number tokens, and player setup, then validate invariants and produce a ready setup. It should not become a second owner of game rules or mutable runtime state.
 
 ### Factory
 

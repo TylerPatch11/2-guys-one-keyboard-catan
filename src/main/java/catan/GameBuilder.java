@@ -2,6 +2,8 @@ package catan;
 
 import java.util.ArrayList;
 import java.util.List;
+import catan.board.Board;
+import catan.board.HexTileFactory;
 import catan.resources.ResourceBank;
 
 public class GameBuilder {
@@ -20,6 +22,7 @@ public class GameBuilder {
             throw new IllegalStateException("A game requires 3 or 4 players");
         }
         List<Player> players = playerNames.stream().map(Player::new).toList();
-        return new Game(players, new ResourceBank());
+        Board board = Board.getNewBuilder(new HexTileFactory()).build();
+        return new Game(players, new ResourceBank(), board);
     }
 }

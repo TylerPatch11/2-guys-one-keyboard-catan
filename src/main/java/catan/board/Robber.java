@@ -1,16 +1,19 @@
 package catan.board;
 
-import catan.Player;
+import java.util.Objects;
 
 public class Robber {
-    HexTile currentHexRobberIsOn = new HexTile();
-    // public Robber(){
-    //     currentHexRobberIsOn = hexTile.makeDesertTile(); not impelemted yet
-    // }
-    public HexTile getCurrHexTile(){
-        return currentHexRobberIsOn;
+    private HexTile currentHex;
+
+    public Robber(HexTile startingHex) {
+        currentHex = Objects.requireNonNull(startingHex);
     }
-    public void moveRobberHex(HexTile hex){
-        currentHexRobberIsOn = hex;
+
+    public HexTile getCurrHexTile() {
+        return currentHex;
+    }
+
+    public void moveRobberHex(HexTile hex) {
+        currentHex = Objects.requireNonNull(hex);
     }
 }

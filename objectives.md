@@ -25,7 +25,7 @@ Create a Java implementation of the classic Catan board game for an object-orien
 ### Milestone: Core Game Loop
 
 - Support a complete game with 3-4 players.
-- Set up a board with hex terrain, number tokens, ports, and a robber.
+- Set up a board with hex terrain, number tokens, and a robber.
 - Support player turns, dice rolls, resource production, and the initial placement sequence.
 - Support roads, settlements, and cities, including placement costs and legal-placement rules.
 - Support resource cards, hand management, and the discard rule when a 7 is rolled.
@@ -36,7 +36,6 @@ Create a Java implementation of the classic Catan board game for an object-orien
 ### Later Milestone: Expanded Rules
 
 - Add development cards and their play rules.
-- Add maritime and player-to-player trading.
 - Add longest road and largest army bonuses.
 - Improve replayability with randomized setup and support for multiple games.
 
@@ -50,9 +49,11 @@ Create a Java implementation of the classic Catan board game for an object-orien
 
 ## Scope Decisions To Confirm
 
+Trading and ports are outside the project scope.
+
 - Whether to implement the complete standard rule set or a smaller class-project subset.
 - Whether the board is generated randomly, built from a fixed scenario, or supports both.
-- Which rules for trading, development cards, ports, and bonus awards are included in the first playable version.
+- Which rules for development cards and bonus awards are included in the first playable version.
 - Whether a future graphical interface is in scope for this course or only a possible extension.
 
 ## Current Status
@@ -78,11 +79,11 @@ Sections are listed in the order the work depends on. Write the tests for each i
 
 ### 2. Domain Model
 
-- [ ] Fill in the enums: `ResourceType` (brick, lumber, wool, grain, ore), `TerrainType` (five producing terrains plus desert, each mapped to its resource), `PieceType`, `PortType`, and `DevelopmentCardType`.
+- [ ] Fill in the enums: `ResourceType` (brick, lumber, wool, grain, ore), `TerrainType` (five producing terrains plus desert, each mapped to its resource), `PieceType`, and `DevelopmentCardType`.
 - [ ] `ResourceInventory`: add, remove, and check resources; a count can never go negative.
 - [ ] `ResourceBank`: starts with 19 of each resource and pays out production.
 - [ ] Decide how the board represents intersections and edges. Settlements and cities sit on intersections and roads sit on edges, but the stubs only have `HexTile`. This is the largest open design question and blocks all placement rules.
-- [ ] `HexTile` (terrain and number token), `Port`, and `Robber` (current tile, blocks production there).
+- [ ] `HexTile` (terrain and number token) and `Robber` (current tile, blocks production there).
 - [ ] `Board`: holds the 19 tiles, 54 intersections, and 72 edges, and answers adjacency questions.
 - [ ] `GamePiece`, `Road`, `Settlement`, `City`: owner, build cost, and victory-point value.
 - [ ] `Player`: name, resource hand, remaining pieces (15 roads, 5 settlements, 4 cities), and development cards.
@@ -91,7 +92,7 @@ Sections are listed in the order the work depends on. Write the tests for each i
 ### 3. Setup (Builder and Factory)
 
 - [ ] `HexTileFactory`, `GamePieceFactory`, and `DevelopmentCardFactory`: create each element from its type enum.
-- [ ] `BoardBuilder`: assemble the standard board (4 forest, 4 pasture, 4 fields, 3 hills, 3 mountains, 1 desert; 18 number tokens; 9 ports; robber on the desert) and reject an invalid configuration.
+- [ ] `BoardBuilder`: assemble the standard board (4 forest, 4 pasture, 4 fields, 3 hills, 3 mountains, 1 desert; 18 number tokens; robber on the desert) and reject an invalid configuration.
 - [ ] `GameBuilder`: accept 3 or 4 players, validate names, and produce a ready `Game`.
 - [ ] Make dice rolls and any board shuffling take an injectable or seeded random source so tests are repeatable.
 
@@ -115,7 +116,6 @@ Sections are listed in the order the work depends on. Write the tests for each i
 ### 6. Expanded Rules
 
 - [ ] Development cards: a 25-card deck (14 knight, 5 victory point, 2 road building, 2 year of plenty, 2 monopoly), costing wool + grain + ore, with a card not playable on the turn it is bought.
-- [ ] Maritime trade (4:1 with the bank, 3:1 and 2:1 through ports) and player-to-player trade.
 - [ ] Longest road (5 or more connected roads) and largest army (3 or more knights played), worth 2 points each.
 - [ ] Randomized board setup and starting a new game without restarting the program.
 

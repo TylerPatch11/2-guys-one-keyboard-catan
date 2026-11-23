@@ -16,11 +16,13 @@ import catan.board.Robber;
 public class TurnService {
     private Game game;
     private final Dice dice;
-    private Robber robber;
+    private final Robber robber;
+    private final Random random = new Random();
 
     public TurnService(Game game, Dice dice){
         this.game = game;
         this.dice = dice;
+        this.robber = game.getBoard().getRobber();
     }
 
     public int rollDice(){
