@@ -1,5 +1,6 @@
 package catan.board;
 
+import catan.Player;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +16,8 @@ public class Board {
     private final List<Intersection> intersections;
     private final List<Edge> edges;
     private final Robber robber;
+    private final Map<Intersection, Player> settlementOwners = new LinkedHashMap<>();
+    private final Map<Edge, Player> roadOwners = new LinkedHashMap<>();
 
     private Board(Map<HexTile, List<Intersection>> cornersByTile,
                   Map<HexTile, List<Edge>> edgesByTile,
@@ -26,6 +29,36 @@ public class Board {
         this.edges = List.copyOf(edges);
         robber = new Robber(tiles.stream().filter(tile -> tile.getHexType() == DESERT)
                 .findFirst().orElseThrow());
+    }
+
+    public Player getSettlementOwner(Intersection spot) {
+        return settlementOwners.get(spot);
+    }
+
+    public Player getRoadOwner(Edge edge) {
+        return roadOwners.get(edge);
+    }
+
+    public void placeSettlement(Intersection spot, Player player) {
+        Objects.requireNonNull(player);
+        if (spot == null || !intersections.contains(spot) || settlementOwners.containsKey(spot)) {
+            throw new IllegalArgumentException("Choose an empty intersection on the board");
+        }
+        for (Edge edge : edges) {
+            if ((edge.first() == spot && settlementOwners.containsKey(edge.second()))
+                    || (edge.second() == spot && settlementOwners.containsKey(edge.first()))) {
+                throw new IllegalArgumentException("Settlements cannot occupy adjacent intersections");
+            }
+        }
+        settlementOwners.put(spot, player);
+    }
+
+    public void placeRoad(Edge edge, Player player) {
+        Objects.requireNonNull(player);
+        if (edge == null || !edges.contains(edge) || roadOwners.containsKey(edge)) {
+            throw new IllegalArgumentException("Choose an empty edge on the board");
+        }
+        roadOwners.put(edge, player);
     }
 
     public static Builder getNewBuilder(HexTileFactory hexTileFactory) {
