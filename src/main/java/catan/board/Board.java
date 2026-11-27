@@ -1,6 +1,9 @@
 package catan.board;
 
 import catan.Player;
+import catan.pieces.Building;
+import catan.pieces.City;
+import catan.pieces.Settlement;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +20,7 @@ public class Board {
     private final List<Edge> edges;
     private final Robber robber;
     private final Map<Intersection, Player> settlementOwners = new LinkedHashMap<>();
+    private final Map<Intersection, Building> buildings = new LinkedHashMap<>();
     private final Map<Edge, Player> roadOwners = new LinkedHashMap<>();
 
     private Board(Map<HexTile, List<Intersection>> cornersByTile,
@@ -39,6 +43,21 @@ public class Board {
         return roadOwners.get(edge);
     }
 
+    public List<Building> getBuildings(Player player) {
+        return intersections.stream()
+                .filter(spot -> settlementOwners.get(spot) == player)
+                .map(buildings::get)
+                .toList();
+    }
+
+    public void upgradeToCity(Intersection spot, Player player) {
+        Objects.requireNonNull(player);
+        if (settlementOwners.get(spot) != player || !(buildings.get(spot) instanceof Settlement)) {
+            throw new IllegalArgumentException("Choose your own settlement to upgrade");
+        }
+        buildings.put(spot, new City());
+    }
+
     public void placeSettlement(Intersection spot, Player player) {
         Objects.requireNonNull(player);
         if (spot == null || !intersections.contains(spot) || settlementOwners.containsKey(spot)) {
@@ -51,6 +70,7 @@ public class Board {
             }
         }
         settlementOwners.put(spot, player);
+        buildings.put(spot, new Settlement());
     }
 
     public void placeRoad(Edge edge, Player player) {

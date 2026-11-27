@@ -28,4 +28,8 @@ public class DevelopmentCard {
     public void markPlayed(){
         this.played = true;
     }
+
+    public boolean isPlayed() {
+        return played;
+    }
 }
