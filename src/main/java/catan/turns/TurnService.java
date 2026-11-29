@@ -59,6 +59,15 @@ public class TurnService {
         }
     }
 
+    // year of plenty
+    public void takeFromBank(ResourceType type){
+        game.getBank().payOut(game.getCurrentPlayer(), type, 1);
+    }
+
+    // road building
+    public void placeFreeRoad(Edge edge){
+        game.getBoard().placeRoad(edge, game.getCurrentPlayer());
+    }
 
     public void buildRoad(Edge edge){
         throw new UnsupportedOperationException("Not implemented yet");
