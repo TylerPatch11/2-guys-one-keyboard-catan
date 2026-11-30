@@ -1,6 +1,7 @@
 package catan.turns;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import catan.Dice;
@@ -19,12 +20,15 @@ import catan.cards.DevelopmentCardType;
 import catan.cards.PlayerChoices;
 import catan.board.Robber;
 import java.util.List;
+import java.util.Optional;
 
 public class TurnService {
     private Game game;
     private final Dice dice;
     private final Robber robber;
     private final Random random = new Random();
+    public static boolean hasPlayedDevelopmentCardThisTurn;
+    private final VictoryPointCalculator scoring = new VictoryPointCalculator();
 
     public TurnService(Game game, Dice dice){
         this.game = game;
@@ -103,40 +107,45 @@ public class TurnService {
     }
 
     public void buildRoad(Edge edge){ 
-        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.ROAD.getCost()) == true){
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.ROAD.getCost())){
             game.getBoard().placeRoad(edge, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.ROAD.getCost());
             game.getBank().collect(BuildCost.ROAD.getCost());
         }
+        throw new IllegalStateException("Player does not meet required resources, 1 Brick and 1 Wood");
     }
 
     public void buildSettlement(Intersection spot){ 
-        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.SETTLEMENT.getCost()) == true){
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.SETTLEMENT.getCost())){
             game.getBoard().placeSettlement(spot, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.SETTLEMENT.getCost());
             game.getBank().collect(BuildCost.SETTLEMENT.getCost());
         }
+        throw new IllegalStateException("Player does not meet required resources, 1 Brick, 1 Wood, 1 Sheep, and 1 Wheat");
+
     }
 
     public void buildCity(Intersection spot){  
-        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.CITY.getCost()) == true){
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.CITY.getCost())){
             game.getBoard().upgradeToCity(spot, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.CITY.getCost());
             game.getBank().collect(BuildCost.CITY.getCost());
         }
+        throw new IllegalStateException("Player does not meet required resources, 2 Wheat and 3 Ore");
     }
 
     public void buyDevelopmentCard(){
         if(game.getDevelopmentCardDeck().isEmpty()){
             return; //empty deck player cant draw anymore cards. player will not be penlized 
         }
-        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.DEVELOPMENT_CARD.getCost()) == true){
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.DEVELOPMENT_CARD.getCost())){
             DevelopmentCard card = game.drawDevelopmentCard();
             card.markBought(game.getTurnNumber());
             game.getCurrentPlayer().addDevelopmentCard(card);
             game.getCurrentPlayer().getHand().removeAll(BuildCost.DEVELOPMENT_CARD.getCost());
             game.getBank().collect(BuildCost.DEVELOPMENT_CARD.getCost());
-        }  
+        }
+        throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
     }
 
     public void playDevelopmentCard(DevelopmentCardType type, PlayerChoices choices){
@@ -144,14 +153,19 @@ public class TurnService {
             if (card.getType() == type && card.canBePlayed(game.getTurnNumber())) {
                 type.effect().playDevelopmentCard(this, choices);
                 card.markPlayed();
+                hasPlayedDevelopmentCardThisTurn = true;
                 return;
             }
         }
         throw new IllegalArgumentException("No playable " + type + " card in hand");
     }
 
-    public void endTurn(){
-        game.advanceTurn();
+    public Optional<Player> endTurn(){
+        Optional<Player> winner = scoring.findWinner(game);
+        if (winner.isEmpty()) {
+            game.advanceTurn();
+        }
+        return winner;
     }
 
 }
