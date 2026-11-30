@@ -13,10 +13,11 @@ import catan.board.Edge;
 import catan.resources.ResourceBank;
 import catan.resources.ResourceInventory;
 import catan.resources.ResourceType;
+import catan.cards.DevelopmentCard;
 import catan.cards.DevelopmentCardType;
+import catan.cards.PlayerChoices;
 import catan.board.Robber;
 import java.util.List;
-
 
 public class TurnService {
     private Game game;
@@ -31,7 +32,11 @@ public class TurnService {
     }
 
     public int rollDice(){
-        return dice.roll();
+        int roll = dice.roll();
+        if(roll != 7){
+            produceResources(roll);
+        }
+        return roll;
     }
 
     private void produceResources(int roll){
@@ -112,8 +117,15 @@ public class TurnService {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    public void playDevelopmentCard(DevelopmentCardType card){ //could even use the strat pattern for dev cards maybe
-        throw new UnsupportedOperationException("Not implemented yet");
+    public void playDevelopmentCard(DevelopmentCardType type, PlayerChoices choices){
+        for (DevelopmentCard card : game.getCurrentPlayer().getDevelopmentCards()) {
+            if (card.getType() == type && card.canBePlayed(game.getTurnNumber())) {
+                type.effect().playDevelopmentCard(this, choices);
+                card.markPlayed();
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No playable " + type + " card in hand");
     }
 
     public void endTurn(){

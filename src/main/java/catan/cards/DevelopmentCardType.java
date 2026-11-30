@@ -12,5 +12,15 @@ public enum DevelopmentCardType {
     public int getCopiesInDeck(){
         return this.copiesInDeck;
     }
+    
+    public DevelopmentCardEffect effect() {
+    return switch (this) {
+        case KNIGHT -> new Knight();
+        case MONOPOLY -> new Monopoly();
+        case YEAR_OF_PLENTY -> new YearOfPleanty();
+        case ROAD_BUILDING -> new RoadBuilding();
+        case VICTORY_POINT -> new VictoryPoint();
+    };
+}
 
 }
