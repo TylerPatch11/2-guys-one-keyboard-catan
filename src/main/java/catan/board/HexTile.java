@@ -30,4 +30,5 @@ public class HexTile {
     public int getNumberToken() {
         return numberToken;
     }
+    
 }

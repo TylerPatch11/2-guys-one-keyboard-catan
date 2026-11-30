@@ -1,5 +1,6 @@
 package catan.turns;
 
+import java.util.List;
 import java.util.Random;
 
 import catan.Dice;
@@ -7,11 +8,15 @@ import catan.Game;
 import catan.Player;
 import catan.board.HexTile;
 import catan.board.Intersection;
+import catan.board.Board;
 import catan.board.Edge;
+import catan.resources.ResourceBank;
 import catan.resources.ResourceInventory;
 import catan.resources.ResourceType;
 import catan.cards.DevelopmentCardType;
 import catan.board.Robber;
+import java.util.List;
+
 
 public class TurnService {
     private Game game;
@@ -30,7 +35,29 @@ public class TurnService {
     }
 
     private void produceResources(int roll){
-        throw new UnsupportedOperationException("Not implemented yet");
+        Board board = game.getBoard();
+        ResourceBank bank = game.getBank();
+
+        //need to find tile with the number
+        for (HexTile tile : board.findTileWithNumber(roll)) {
+            // the robber blocks the hex it is sitting on
+            if (tile == robber.getCurrHexTile()) {
+                continue;
+            }
+            ResourceType resource = ResourceType.valueOf(tile.getHexType().name()); //converts
+
+            for (Intersection spot : board.getIntersections(tile)) {
+                Player owner = board.getSettlementOwner(spot);
+                if (owner == null) {
+                    continue;
+                }
+                // settlement yields 1, city yields 2
+                int amount = board.getBuilding(spot).resourceYield();
+                if (bank.canPay(resource, amount)) {
+                    bank.payOut(owner, resource, amount);
+                }
+            }
+        }
     }
 
     public void discard(Player p, ResourceInventory cards){

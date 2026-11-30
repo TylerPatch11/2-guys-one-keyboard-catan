@@ -109,6 +109,21 @@ public class Board {
         return robber;
     }
 
+    public List<HexTile> findTileWithNumber(int roll){
+        List<HexTile> tilesWithRoll = new ArrayList<>();
+        for(HexTile typeOfTile: tiles){
+            if(typeOfTile.getNumberToken() == roll){
+                tilesWithRoll.add(typeOfTile);
+            }
+        }
+        return tilesWithRoll;
+    }
+
+    public Building getBuilding(Intersection spot) {
+        return buildings.get(spot);
+    }
+
+
     public static class Builder {
         private static final List<TileSpec> DEFAULT_LAYOUT = List.of(
                 new TileSpec(WOOD, 6), new TileSpec(SHEEP, 3), new TileSpec(WHEAT, 8),
