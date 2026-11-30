@@ -1,6 +1,6 @@
 package catan.turns;
 
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
@@ -13,21 +13,20 @@ import catan.board.Board;
 import catan.board.Edge;
 import catan.resources.BuildCost;
 import catan.resources.ResourceBank;
-import catan.resources.ResourceInventory;
 import catan.resources.ResourceType;
 import catan.cards.DevelopmentCard;
 import catan.cards.DevelopmentCardType;
 import catan.cards.PlayerChoices;
 import catan.board.Robber;
-import java.util.List;
-import java.util.Optional;
 
 public class TurnService {
+    private static final int MAX_HAND_BEFORE_DISCARD = 7;
+
     private Game game;
     private final Dice dice;
     private final Robber robber;
     private final Random random = new Random();
-    public static boolean hasPlayedDevelopmentCardThisTurn;
+    private boolean hasPlayedDevelopmentCardThisTurn = false;
     private final VictoryPointCalculator scoring = new VictoryPointCalculator();
 
     public TurnService(Game game, Dice dice){
@@ -70,13 +69,46 @@ public class TurnService {
         }
     }
 
-    public void discard(Player p, ResourceInventory cards){
-        //hmmmmmm little confuesed on how to acesses the player inventory since only Resource Inventory can remove cards from a players hand
-        //maybe add a remove function in the player class but that feels redundant
-        throw new UnsupportedOperationException("Not implemented yet");
+    // when a 7 is rolled, players holding more than 7 cards must discard half, rounded down
+    public int cardsToDiscard(Player player){
+        int total = player.getHand().totalAmountOfCards();
+        if(total > MAX_HAND_BEFORE_DISCARD){
+            return total / 2;
+        }
+        return 0;
+    }
+
+    public void discard(Player player, Map<ResourceType, Integer> cards){
+        int required = cardsToDiscard(player);
+        if(required == 0){
+            throw new IllegalStateException(player.getName() + " does not have to discard");
+        }
+
+        int chosen = 0;
+        for(int amount : cards.values()){
+            if(amount < 0){
+                throw new IllegalArgumentException("Cannot discard a negative number of cards");
+            }
+            chosen += amount;
+        }
+        if(chosen != required){
+            throw new IllegalArgumentException(player.getName() + " must discard exactly " + required + " cards");
+        }
+        if(!player.getHand().canAfford(cards)){
+            throw new IllegalArgumentException(player.getName() + " does not hold those cards");
+        }
+
+        player.getHand().removeAll(cards);
+        game.getBank().collect(cards);
     }
 
     public void moveRobber(HexTile hex, Player victim){
+        if(hex == robber.getCurrHexTile()){
+            throw new IllegalArgumentException("The robber must move to a different hex");
+        }
+        if(victim == game.getCurrentPlayer()){
+            throw new IllegalArgumentException("You cannot steal from yourself");
+        }
         robber.moveRobberHex(hex);
         if (victim != null && victim.getHand().totalAmountOfCards() > 0) {
             ResourceType stolen = victim.getHand().removeRandom(random);
@@ -111,8 +143,9 @@ public class TurnService {
             game.getBoard().placeRoad(edge, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.ROAD.getCost());
             game.getBank().collect(BuildCost.ROAD.getCost());
+        } else {
+            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
         }
-        throw new IllegalStateException("Player does not meet required resources, 1 Brick and 1 Wood");
     }
 
     public void buildSettlement(Intersection spot){ 
@@ -120,9 +153,9 @@ public class TurnService {
             game.getBoard().placeSettlement(spot, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.SETTLEMENT.getCost());
             game.getBank().collect(BuildCost.SETTLEMENT.getCost());
+        } else {
+            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
         }
-        throw new IllegalStateException("Player does not meet required resources, 1 Brick, 1 Wood, 1 Sheep, and 1 Wheat");
-
     }
 
     public void buildCity(Intersection spot){  
@@ -130,13 +163,14 @@ public class TurnService {
             game.getBoard().upgradeToCity(spot, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.CITY.getCost());
             game.getBank().collect(BuildCost.CITY.getCost());
+        } else {
+            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
         }
-        throw new IllegalStateException("Player does not meet required resources, 2 Wheat and 3 Ore");
     }
 
     public void buyDevelopmentCard(){
         if(game.getDevelopmentCardDeck().isEmpty()){
-            return; //empty deck player cant draw anymore cards. player will not be penlized 
+            throw new IllegalStateException ("Development card deck is empty. No more cards to be bought");
         }
         if(game.getCurrentPlayer().getHand().canAfford(BuildCost.DEVELOPMENT_CARD.getCost())){
             DevelopmentCard card = game.drawDevelopmentCard();
@@ -144,17 +178,21 @@ public class TurnService {
             game.getCurrentPlayer().addDevelopmentCard(card);
             game.getCurrentPlayer().getHand().removeAll(BuildCost.DEVELOPMENT_CARD.getCost());
             game.getBank().collect(BuildCost.DEVELOPMENT_CARD.getCost());
+        } else {
+            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
         }
-        throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
     }
 
     public void playDevelopmentCard(DevelopmentCardType type, PlayerChoices choices){
+        if(hasPlayedDevelopmentCardThisTurn){
+            throw new IllegalStateException("Only one development card can be played per turn");
+        }
         for (DevelopmentCard card : game.getCurrentPlayer().getDevelopmentCards()) {
             if (card.getType() == type && card.canBePlayed(game.getTurnNumber())) {
                 type.effect().playDevelopmentCard(this, choices);
                 card.markPlayed();
                 hasPlayedDevelopmentCardThisTurn = true;
-                return;
+                return; 
             }
         }
         throw new IllegalArgumentException("No playable " + type + " card in hand");
@@ -164,6 +202,7 @@ public class TurnService {
         Optional<Player> winner = scoring.findWinner(game);
         if (winner.isEmpty()) {
             game.advanceTurn();
+            hasPlayedDevelopmentCardThisTurn = false;
         }
         return winner;
     }
