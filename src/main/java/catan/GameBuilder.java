@@ -1,14 +1,16 @@
 package catan;
 
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import catan.board.Board;
 import catan.board.HexTileFactory;
+import catan.cards.DevelopmentCard;
+import catan.cards.DevelopmentCardFactory;
 import catan.resources.ResourceBank;
 
 public class GameBuilder {
     private final List<String> playerNames = new ArrayList<>();
-
     public GameBuilder addPlayer(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Player names must not be blank");
@@ -23,6 +25,7 @@ public class GameBuilder {
         }
         List<Player> players = playerNames.stream().map(Player::new).toList();
         Board board = Board.getNewBuilder(new HexTileFactory()).build();
-        return new Game(players, new ResourceBank(), board);
+        Deque<DevelopmentCard> deck = new DevelopmentCardFactory().createShuffledDeck();
+        return new Game(players, new ResourceBank(), board, deck);
     }
 }

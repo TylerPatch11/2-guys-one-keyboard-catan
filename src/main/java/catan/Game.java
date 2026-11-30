@@ -1,8 +1,11 @@
 package catan;
 
+import java.util.Deque;
 import java.util.List;
 import catan.board.Board;
 import catan.resources.ResourceBank;
+import catan.cards.DevelopmentCard;
+import catan.cards.DevelopmentCardFactory;
 
 
 public class Game {
@@ -11,11 +14,13 @@ public class Game {
     private final Board board;
     private int currentPlayerIndex = 0;
     private int turnNumber = 1;
+    private final Deque<DevelopmentCard> developmentDeck;
 
-    Game(List<Player> players, ResourceBank bank, Board board) {
+    Game(List<Player> players, ResourceBank bank, Board board, Deque<DevelopmentCard> developmentDeck) {
         this.players = List.copyOf(players);
         this.bank = bank;
         this.board = board;
+        this.developmentDeck = developmentDeck;
     }
 
     public Player getCurrentPlayer() {
@@ -41,5 +46,13 @@ public class Game {
 
     public int getTurnNumber() {
         return turnNumber;
+    }
+
+    public DevelopmentCard drawDevelopmentCard() {
+        return developmentDeck.poll();
+    }
+
+    public Deque<DevelopmentCard> getDevelopmentCardDeck(){
+        return developmentDeck;
     }
 }

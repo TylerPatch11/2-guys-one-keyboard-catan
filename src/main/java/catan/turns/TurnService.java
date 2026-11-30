@@ -10,6 +10,7 @@ import catan.board.HexTile;
 import catan.board.Intersection;
 import catan.board.Board;
 import catan.board.Edge;
+import catan.resources.BuildCost;
 import catan.resources.ResourceBank;
 import catan.resources.ResourceInventory;
 import catan.resources.ResourceType;
@@ -101,20 +102,41 @@ public class TurnService {
         game.getBoard().placeRoad(edge, game.getCurrentPlayer());
     }
 
-    public void buildRoad(Edge edge){
-        throw new UnsupportedOperationException("Not implemented yet");
+    public void buildRoad(Edge edge){ 
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.ROAD.getCost()) == true){
+            game.getBoard().placeRoad(edge, game.getCurrentPlayer());
+            game.getCurrentPlayer().getHand().removeAll(BuildCost.ROAD.getCost());
+            game.getBank().collect(BuildCost.ROAD.getCost());
+        }
     }
 
-    public void buildSettlement(Intersection spot){
-        throw new UnsupportedOperationException("Not implemented yet");
+    public void buildSettlement(Intersection spot){ 
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.SETTLEMENT.getCost()) == true){
+            game.getBoard().placeSettlement(spot, game.getCurrentPlayer());
+            game.getCurrentPlayer().getHand().removeAll(BuildCost.SETTLEMENT.getCost());
+            game.getBank().collect(BuildCost.SETTLEMENT.getCost());
+        }
     }
 
-    public void buildCity(Intersection spot){ //might be better to make citys and settlements stratagies to switch their type easier
-        throw new UnsupportedOperationException("Not implemented yet");
+    public void buildCity(Intersection spot){  
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.CITY.getCost()) == true){
+            game.getBoard().upgradeToCity(spot, game.getCurrentPlayer());
+            game.getCurrentPlayer().getHand().removeAll(BuildCost.CITY.getCost());
+            game.getBank().collect(BuildCost.CITY.getCost());
+        }
     }
 
     public void buyDevelopmentCard(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        if(game.getDevelopmentCardDeck().isEmpty()){
+            return; //empty deck player cant draw anymore cards. player will not be penlized 
+        }
+        if(game.getCurrentPlayer().getHand().canAfford(BuildCost.DEVELOPMENT_CARD.getCost()) == true){
+            DevelopmentCard card = game.drawDevelopmentCard();
+            card.markBought(game.getTurnNumber());
+            game.getCurrentPlayer().addDevelopmentCard(card);
+            game.getCurrentPlayer().getHand().removeAll(BuildCost.DEVELOPMENT_CARD.getCost());
+            game.getBank().collect(BuildCost.DEVELOPMENT_CARD.getCost());
+        }  
     }
 
     public void playDevelopmentCard(DevelopmentCardType type, PlayerChoices choices){
@@ -129,7 +151,7 @@ public class TurnService {
     }
 
     public void endTurn(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        game.advanceTurn();
     }
 
 }
