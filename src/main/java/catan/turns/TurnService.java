@@ -69,7 +69,7 @@ public class TurnService {
         }
     }
 
-    // when a 7 is rolled, players holding more than 7 cards must discard half, rounded down
+    // when a 7 is rolled players holding more than 7 cards must discard half rounded down
     public int cardsToDiscard(Player player){
         int total = player.getHand().totalAmountOfCards();
         if(total > MAX_HAND_BEFORE_DISCARD){
@@ -144,7 +144,7 @@ public class TurnService {
             game.getCurrentPlayer().getHand().removeAll(BuildCost.ROAD.getCost());
             game.getBank().collect(BuildCost.ROAD.getCost());
         } else {
-            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
+            throw new IllegalStateException("Player does not meet required resources, 1 Brick and 1 Wood");
         }
     }
 
@@ -154,7 +154,7 @@ public class TurnService {
             game.getCurrentPlayer().getHand().removeAll(BuildCost.SETTLEMENT.getCost());
             game.getBank().collect(BuildCost.SETTLEMENT.getCost());
         } else {
-            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
+            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, 1 Brick, and 1 Sheep");
         }
     }
 
@@ -164,7 +164,7 @@ public class TurnService {
             game.getCurrentPlayer().getHand().removeAll(BuildCost.CITY.getCost());
             game.getBank().collect(BuildCost.CITY.getCost());
         } else {
-            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, and 1 Ore");
+            throw new IllegalStateException("Player does not meet required resources, 3 Ore and 2 Wheat");
         }
     }
 
