@@ -9,6 +9,7 @@ import catan.board.Edge;
 import catan.board.HexTile;
 import catan.board.HexType;
 import catan.resources.ResourceType;
+import java.util.ListIterator;
 
 public class GameSetupService {
 
@@ -20,11 +21,20 @@ public class GameSetupService {
 
     public GameSetupService(Game game) {
         this.game = game;
+
         List<Player> players = game.getPlayers();
-        List<Player> order = new ArrayList<>(players);
-        for (int i = players.size() - 1; i >= 0; i--) {
-            order.add(players.get(i));
+        List<Player> order = new ArrayList<>();
+
+        ListIterator<Player> iterator = players.listIterator();
+
+        while (iterator.hasNext()) {
+            order.add(iterator.next());
         }
+
+        while (iterator.hasPrevious()) {
+            order.add(iterator.previous());
+        }
+
         placementOrder = List.copyOf(order);
     }
 
