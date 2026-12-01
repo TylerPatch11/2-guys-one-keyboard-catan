@@ -22,7 +22,10 @@ Running the game : `.\gradlew.bat runWeb`
 
 ### Patterns Used
 
-- Builder Pattern
+- `Builder Pattern` :
+- `Iterator Pattern` : Used in GameSetupService in the constructor to iterate over the players in the game to build the order of placements in order to satisfy the snake logic of placing settlements and roads.
+
+
 
 ### UML
 
