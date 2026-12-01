@@ -7,7 +7,6 @@ import catan.Player;
 import catan.board.Intersection;
 import catan.board.Edge;
 import catan.board.HexTile;
-import catan.board.HexType;
 import catan.resources.ResourceType;
 import java.util.ListIterator;
 
@@ -82,8 +81,8 @@ public class GameSetupService {
         var board = game.getBoard();
         var bank = game.getBank();
         for (HexTile tile : board.getTiles()) {
-            if (tile.getHexType() != HexType.DESERT && board.getIntersections(tile).contains(spot)) {
-                ResourceType resource = ResourceType.valueOf(tile.getHexType().name());
+            if (tile.getHexType().producesResources() && board.getIntersections(tile).contains(spot)) {
+                ResourceType resource = tile.getHexType().getResource();
                 if (bank.canPay(resource, 1)) {
                     bank.payOut(player, resource, 1);
                 }

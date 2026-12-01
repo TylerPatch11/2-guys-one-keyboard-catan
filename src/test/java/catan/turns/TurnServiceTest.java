@@ -90,7 +90,7 @@ class TurnServiceTest {
     }
 
     private ResourceType resourceOf(HexTile tile) {
-        return ResourceType.valueOf(tile.getHexType().name());
+        return tile.getHexType().getResource();
     }
 
     private HexTile hexWithoutRobber() {

@@ -50,10 +50,10 @@ public class TurnService {
         //need to find tile with the number
         for (HexTile tile : board.findTileWithNumber(roll)) {
             // the robber blocks the hex it is sitting on
-            if (tile == robber.getCurrHexTile()) {
+            if (tile == robber.getCurrHexTile() || !tile.getHexType().producesResources()) {
                 continue;
             }
-            ResourceType resource = ResourceType.valueOf(tile.getHexType().name()); //converts
+            ResourceType resource = tile.getHexType().getResource();
 
             for (Intersection spot : board.getIntersections(tile)) {
                 Player owner = board.getSettlementOwner(spot);
