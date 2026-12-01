@@ -156,11 +156,14 @@ public class TurnService {
 
     public void buildSettlement(Intersection spot){ 
         if(game.getCurrentPlayer().getHand().canAfford(BuildCost.SETTLEMENT.getCost())){
+            if (!game.getBoard().hasRoadConnection(spot, game.getCurrentPlayer())) {
+                throw new IllegalArgumentException("Settlement must connect to your existing road");
+            }
             game.getBoard().placeSettlement(spot, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.SETTLEMENT.getCost());
             game.getBank().collect(BuildCost.SETTLEMENT.getCost());
         } else {
-            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, 1 Brick, and 1 Sheep");
+            throw new IllegalStateException("Player does not meet required resources, 1 Wood, 1 Wheat, 1 Brick, and 1 Sheep");
         }
     }
 

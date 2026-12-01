@@ -455,6 +455,34 @@ class TurnServiceTest {
     }
 
     @Test
+    void buildSettlementRejectsDisconnectedIntersectionWithoutCharging() {
+        Intersection spot = board.getIntersections().get(0);
+        giveEachResource(alice, 2);
+
+        assertThrows(IllegalArgumentException.class, () -> turns.buildSettlement(spot));
+        assertNull(board.getSettlementOwner(spot));
+        assertEquals(10, alice.getHand().totalAmountOfCards());
+        assertEquals(19, bankHolds(ResourceType.WOOD));
+    }
+
+    @Test
+    void buildSettlementRejectsConnectionToOpponentRoad() {
+        Intersection home = board.getIntersections().get(0);
+        Edge firstRoad = edgeAt(home, null);
+        Intersection middle = otherEnd(firstRoad, home);
+        Edge secondRoad = edgeAt(middle, firstRoad);
+        Intersection target = otherEnd(secondRoad, middle);
+        board.placeSettlement(home, bob);
+        board.placeRoad(firstRoad, bob);
+        board.placeRoad(secondRoad, bob);
+        giveEachResource(alice, 2);
+
+        assertThrows(IllegalArgumentException.class, () -> turns.buildSettlement(target));
+        assertNull(board.getSettlementOwner(target));
+        assertEquals(10, alice.getHand().totalAmountOfCards());
+    }
+
+    @Test
     void buildSettlementThrowsWhenThePlayerCannotAffordIt() {
         Intersection spot = board.getIntersections().get(0);
 

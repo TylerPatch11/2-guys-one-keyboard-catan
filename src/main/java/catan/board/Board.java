@@ -84,7 +84,7 @@ public class Board {
         roadOwners.put(edge, player);
     }
 
-    private boolean hasRoadConnection(Intersection spot, Player player) {
+    public boolean hasRoadConnection(Intersection spot, Player player) {
         Player owner = getSettlementOwner(spot);
         if (owner != null) {
             return owner == player;
