@@ -3,12 +3,83 @@ package catan.board;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import catan.GameBuilder;
+import catan.Player;
+import catan.turns.GameSetupService;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardTest {
+    @Test
+    void roadConnectsToOwnBuildingOrRoad() {
+        Board board = Board.getNewBuilder(new HexTileFactory()).build();
+        Player player = new Player("Alice");
+        List<Intersection> corners = board.getIntersections(board.getTiles().get(0));
+        List<Edge> sides = board.getEdges(board.getTiles().get(0));
+        board.placeSettlement(corners.get(0), player);
+        board.placeRoad(sides.get(0), player);
+        board.placeRoad(sides.get(1), player);
+        board.upgradeToCity(corners.get(0), player);
+        board.placeRoad(sides.get(5), player);
+
+        assertSame(player, board.getRoadOwner(sides.get(0)));
+        assertSame(player, board.getRoadOwner(sides.get(1)));
+        assertSame(player, board.getRoadOwner(sides.get(5)));
+    }
+
+    @Test
+    void rejectsDisconnectedRoadAndRoadConnectedOnlyToOpponent() {
+        Board board = Board.getNewBuilder(new HexTileFactory()).build();
+        Player player = new Player("Alice");
+        Player opponent = new Player("Bob");
+        List<Intersection> corners = board.getIntersections(board.getTiles().get(0));
+        List<Edge> sides = board.getEdges(board.getTiles().get(0));
+        assertThrows(IllegalArgumentException.class, () -> board.placeRoad(sides.get(0), player));
+        board.placeSettlement(corners.get(0), opponent);
+        board.placeRoad(sides.get(0), opponent);
+        assertThrows(IllegalArgumentException.class, () -> board.placeRoad(sides.get(1), player));
+        assertThrows(IllegalArgumentException.class, () -> board.placeRoad(sides.get(5), player));
+        assertNull(board.getRoadOwner(sides.get(1)));
+        assertNull(board.getRoadOwner(sides.get(5)));
+    }
+
+    @Test
+    void opponentBuildingBlocksRoadExtension() {
+        Board board = Board.getNewBuilder(new HexTileFactory()).build();
+        Player player = new Player("Alice");
+        Player opponent = new Player("Bob");
+        List<Intersection> corners = board.getIntersections(board.getTiles().get(0));
+        List<Edge> sides = board.getEdges(board.getTiles().get(0));
+        board.placeSettlement(corners.get(0), player);
+        board.placeRoad(sides.get(0), player);
+        board.placeRoad(sides.get(1), player);
+        board.placeSettlement(corners.get(2), opponent);
+
+        assertThrows(IllegalArgumentException.class, () -> board.placeRoad(sides.get(2), player));
+        assertNull(board.getRoadOwner(sides.get(2)));
+        board.placeRoad(sides.get(5), player);
+        board.placeRoad(sides.get(4), player);
+        board.placeRoad(sides.get(3), player);
+        board.placeRoad(sides.get(2), player);
+        assertSame(player, board.getRoadOwner(sides.get(2)));
+    }
+
+    @Test
+    void initialRoadCanConnectToJustPlacedSettlement() {
+        var game = new GameBuilder().addPlayer("Alice").addPlayer("Bob").addPlayer("Carol").build();
+        var setup = new GameSetupService(game);
+        Board board = game.getBoard();
+        Player player = setup.getCurrentPlacer();
+        Edge edge = board.getEdges().get(0);
+        setup.placeSettlement(edge.first());
+        setup.placeRoad(edge);
+
+        assertSame(player, board.getRoadOwner(edge));
+        assertSame(game.getPlayers().get(1), setup.getCurrentPlacer());
+    }
+
     @Test
     void buildsSharedTopologyAndStartsRobberOnDesert() {
         Board board = Board.getNewBuilder(new HexTileFactory()).build();

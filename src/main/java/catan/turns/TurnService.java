@@ -103,11 +103,17 @@ public class TurnService {
     }
 
     public void moveRobber(HexTile hex, Player victim){
+        if (hex == null || !game.getBoard().getTiles().contains(hex)) {
+            throw new IllegalArgumentException("Choose a hex on the board");
+        }
         if(hex == robber.getCurrHexTile()){
             throw new IllegalArgumentException("The robber must move to a different hex");
         }
         if(victim == game.getCurrentPlayer()){
             throw new IllegalArgumentException("You cannot steal from yourself");
+        }
+        if (victim != null && !game.getBoard().getPlayersOnHex(hex).contains(victim)) {
+            throw new IllegalArgumentException("Victim must own a building on the chosen hex");
         }
         robber.moveRobberHex(hex);
         if (victim != null && victim.getHand().totalAmountOfCards() > 0) {
