@@ -47,16 +47,16 @@ Running the game : `.\gradlew.bat runWeb`
 - Dice is an interface, RandomDice is the real one, and TurnService takes a Dice in its constructor. In tests we pass in a fixed die so rolls are repeatable
 - PlayerChoices is an interface the dev cards use to ask the player questions, so the rules never touch the console or web input
 
+## Catan Video Walkthrough
 
+[![Catan demo video](https://img.youtube.com/vi/wRZs6EcK70U/maxresdefault.jpg)](https://youtu.be/wRZs6EcK70U)
 
-
-
-### UML
+## UML
 
 [![Architecture diagram of tylerpatch11/2-guys-one-keyboard-catan](https://gitdiagram.com/tylerpatch11/2-guys-one-keyboard-catan/diagram.png)](https://gitdiagram.com/tylerpatch11/2-guys-one-keyboard-catan?utm_source=readme&utm_medium=picture)
 
 
-### Coverage Screenshot
+## Coverage Screenshot
 
 
 ![87% coverage](images/Coverage-catan.png)
@@ -69,7 +69,9 @@ Everything in this section was written by Claude (Anthropic's AI coding assistan
 kept separate from the game rules so it is clear which code is ours and which is AI-generated.
 
 ## Rule simplifications
-
+- No trading or ports
+- fixed board layout
+- the robber steals from a random player on the hex
 
 ### Where the AI code lives
 
