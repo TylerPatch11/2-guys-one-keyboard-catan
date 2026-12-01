@@ -1,7 +1,24 @@
 plugins {
     id 'java'
     id 'jacoco'
+    id 'application' // written by Claude Fable 5.2 for UI purposes
 }
+
+application { // written by Claude Fable 5.2 for UI purposes
+    mainClass = 'catan.written_by_claude.CatanApplication' // written by Claude Fable 5.2 for UI purposes
+} // written by Claude Fable 5.2 for UI purposes
+
+tasks.named('run') { // written by Claude Fable 5.2 for UI purposes
+    standardInput = System.in // written by Claude Fable 5.2 for UI purposes
+} // written by Claude Fable 5.2 for UI purposes
+
+tasks.register('runWeb', JavaExec) { // written by Claude Fable 5.1 for UI purposes
+    description = 'Starts the browser version of the game on localhost' // written by Claude Fable 5.1 for UI purposes
+    group = 'application' // written by Claude Fable 5.1 for UI purposes
+    classpath = sourceSets.main.runtimeClasspath // written by Claude Fable 5.1 for UI purposes
+    mainClass = 'catan.written_by_claude.web.WebApplication' // written by Claude Fable 5.1 for UI purposes
+    args = [project.findProperty('port') ?: '8080'] // written by Claude Fable 5.1 for UI purposes
+} // written by Claude Fable 5.1 for UI purposes
 
 group = 'catan'
 version = '0.1.0'

@@ -1,0 +1,155 @@
+<!doctype html>
+<!--
+  Browser UI for the Catan game. The page is static; everything on it comes from /api/state.
+  UI code in this file: written by Claude Fable 5.1, for UI purposes only.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-WOOD" viewBox="0 0 24 24">
+      <path d="M12 2 L19 13 H14.5 L18 19 H6 L9.5 13 H5 Z" fill="#2e7d32"/>
+      <rect x="10.5" y="18" width="3" height="4" fill="#5d3b1a"/>
+    </symbol>
+    <symbol id="icon-BRICK" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="9" height="4.5" rx=".6" fill="#c84f2a"/>
+      <rect x="12.5" y="5" width="9" height="4.5" rx=".6" fill="#c84f2a"/>
+      <rect x="7" y="10.5" width="9" height="4.5" rx=".6" fill="#d8643d"/>
+      <rect x="2" y="16" width="9" height="4.5" rx=".6" fill="#c84f2a"/>
+      <rect x="12.5" y="16" width="9" height="4.5" rx=".6" fill="#c84f2a"/>
+    </symbol>
+    <symbol id="icon-SHEEP" viewBox="0 0 24 24">
+      <ellipse cx="13" cy="13" rx="8" ry="6" fill="#f4f4f4"/>
+      <circle cx="6" cy="11" r="3.2" fill="#333"/>
+      <rect x="9" y="17" width="2" height="4" fill="#333"/>
+      <rect x="15" y="17" width="2" height="4" fill="#333"/>
+    </symbol>
+    <symbol id="icon-WHEAT" viewBox="0 0 24 24">
+      <path d="M12 22 V6" stroke="#b8860b" stroke-width="2"/>
+      <ellipse cx="12" cy="5" rx="2" ry="3" fill="#e5b73b"/>
+      <ellipse cx="8.5" cy="9" rx="2" ry="3" transform="rotate(-35 8.5 9)" fill="#e5b73b"/>
+      <ellipse cx="15.5" cy="9" rx="2" ry="3" transform="rotate(35 15.5 9)" fill="#e5b73b"/>
+      <ellipse cx="8.5" cy="14" rx="2" ry="3" transform="rotate(-35 8.5 14)" fill="#e5b73b"/>
+      <ellipse cx="15.5" cy="14" rx="2" ry="3" transform="rotate(35 15.5 14)" fill="#e5b73b"/>
+    </symbol>
+    <symbol id="icon-ORE" viewBox="0 0 24 24">
+      <path d="M12 3 L20 9 L17 20 H7 L4 9 Z" fill="#8d94a1"/>
+      <path d="M12 3 L20 9 L12 12 Z" fill="#b6bcc6"/>
+      <path d="M4 9 L12 12 L7 20 Z" fill="#6b717d"/>
+    </symbol>
+    <symbol id="icon-DEV" viewBox="0 0 24 24">
+      <rect x="4" y="2" width="16" height="20" rx="2" fill="#6d3bb5"/>
+      <path d="M12 6 L15.5 12 H8.5 Z" fill="#f2e9ff"/>
+      <circle cx="12" cy="16" r="2.4" fill="#f2e9ff"/>
+    </symbol>
+    <symbol id="icon-KNIGHT" viewBox="0 0 24 24">
+      <path d="M6 20 L6 10 L12 4 L18 10 L18 20 Z" fill="#c9ced6"/>
+      <path d="M9 20 V13 H15 V20 Z" fill="#55606f"/>
+    </symbol>
+    <symbol id="icon-ROAD" viewBox="0 0 24 24">
+      <rect x="3" y="10" width="18" height="4" rx="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-VP" viewBox="0 0 24 24">
+      <path d="M12 2 L14.9 8.6 L22 9.3 L16.7 14 L18.2 21 L12 17.4 L5.8 21 L7.3 14 L2 9.3 L9.1 8.6 Z" fill="#f2c23a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand">CATAN</div>
+    <div class="turn-info">
+      <span id="turn-label">Turn 1</span>
+      <span class="dot">·</span>
+      <span id="phase-label">Setup</span>
+    </div>
+    <div id="hint" class="hint"></div>
+    <label class="target" title="Victory points needed to win (3 to 10). Can be changed mid-game.">
+      <span>First to <strong id="target-label">10</strong></span>
+      <input type="range" id="target-slider" min="3" max="10" step="1" value="10">
+    </label>
+    <div class="dice" id="dice">
+      <div class="die" data-value="0"></div>
+      <div class="die" data-value="0"></div>
+    </div>
+  </header>
+
+  <aside class="players" id="players"></aside>
+
+  <main class="board-wrap">
+    <svg id="board" viewBox="-300 -275 600 550" preserveAspectRatio="xMidYMid meet"></svg>
+  </main>
+
+  <aside class="side">
+    <section class="panel bank">
+      <h3>Bank</h3>
+      <div id="bank" class="bank-row"></div>
+      <div class="deck"><svg class="icon"><use href="#icon-DEV"/></svg><span id="deck-size">25</span> dev cards</div>
+    </section>
+    <section class="panel costs collapsible" id="costs-panel">
+      <h3><button type="button" class="tab" id="costs-tab" aria-expanded="true" aria-controls="costs">Build costs <span class="chevron">▾</span></button></h3>
+      <div id="costs"></div>
+    </section>
+    <section class="panel log-panel">
+      <h3>Log</h3>
+      <div id="log" class="log"></div>
+    </section>
+  </aside>
+
+  <footer class="bottombar">
+    <div class="hand-owner" id="hand-owner"></div>
+    <div class="hand" id="hand"></div>
+    <div class="devhand" id="devhand"></div>
+    <div class="actions" id="actions">
+      <button id="btn-roll" class="action primary">Roll dice</button>
+      <button id="btn-road" class="action" title="1 Wood, 1 Brick">Road</button>
+      <button id="btn-settlement" class="action" title="1 Wood, 1 Brick, 1 Wheat, 1 Sheep">Settlement</button>
+      <button id="btn-city" class="action" title="2 Wheat, 3 Ore">City</button>
+      <button id="btn-buy" class="action" title="1 Sheep, 1 Wheat, 1 Ore">Buy card</button>
+      <button id="btn-cancel" class="action ghost hidden">Cancel</button>
+      <button id="btn-end" class="action primary">End turn</button>
+    </div>
+  </footer>
+</div>
+
+<div id="lobby" class="overlay lobby-screen">
+  <div class="credits-title">Written by: Jackson Gothie and Tyler Paccione</div>
+  <figure class="author author-left">
+    <img src="jackson.jpeg" alt="Jackson Gothie">
+  </figure>
+  <figure class="author author-right">
+    <img src="tyler.jpeg" alt="Tyler Paccione">
+  </figure>
+  <div class="dialog lobby">
+    <h1>CATAN</h1>
+    <p class="muted">Hot-seat game for 3 or 4 players on this screen.</p>
+    <div id="name-fields" class="name-fields"></div>
+    <label class="target lobby-target">
+      <span>Play to <strong id="lobby-target-label">10</strong> victory points</span>
+      <input type="range" id="lobby-target-slider" min="3" max="10" step="1" value="10">
+      <span class="range-ends"><span>3</span><span>10</span></span>
+    </label>
+    <div class="row">
+      <button id="btn-add-player" class="action ghost">+ Add 4th player</button>
+      <button id="btn-start" class="action primary">Start game</button>
+    </div>
+    <p id="lobby-error" class="error"></p>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden">
+  <div class="dialog" id="modal-body"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,5 @@
 package catan.resources;
 
-import catan.resources.ResourceType;
 import java.util.Map;
 
 public enum BuildCost {

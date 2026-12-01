@@ -207,4 +207,8 @@ public class TurnService {
         return winner;
     }
 
+    public int getVictoryPoints(Player player){ // written by Claude Fable 5.2 for UI purposes
+        return scoring.currentVictoryPoints(game, player); // written by Claude Fable 5.2 for UI purposes
+    } // written by Claude Fable 5.2 for UI purposes
+
 }

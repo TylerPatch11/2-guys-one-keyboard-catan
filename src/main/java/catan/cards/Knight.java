@@ -1,7 +1,5 @@
 package catan.cards;
 
-import catan.Player;
-import catan.board.Robber;
 import catan.turns.TurnService;
 import catan.board.HexTile;
 
