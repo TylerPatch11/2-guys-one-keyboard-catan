@@ -78,7 +78,25 @@ public class Board {
         if (edge == null || !edges.contains(edge) || roadOwners.containsKey(edge)) {
             throw new IllegalArgumentException("Choose an empty edge on the board");
         }
+        if (!hasRoadConnection(edge.first(), player) && !hasRoadConnection(edge.second(), player)) {
+            throw new IllegalArgumentException("Road must connect to your existing road or building");
+        }
         roadOwners.put(edge, player);
+    }
+
+    public boolean hasRoadConnection(Intersection spot, Player player) {
+        Player owner = getSettlementOwner(spot);
+        if (owner != null) {
+            return owner == player;
+            //returns true if settlement of city is present and owned by the player
+        }
+        for (Edge edge : edges) {
+            if ((edge.first() == spot || edge.second() == spot) && getRoadOwner(edge) == player) {
+                return true;
+            }
+            //returns true if road is present and owned by the player
+        }
+        return false;
     }
 
     public static Builder getNewBuilder(HexTileFactory hexTileFactory) {
@@ -99,6 +117,10 @@ public class Board {
 
     public List<Intersection> getIntersections(HexTile tile) {
         return cornersByTile.getOrDefault(tile, List.of());
+    }
+
+    public List<Player> getPlayersOnHex(HexTile tile) {
+        return getIntersections(tile).stream().map(this::getSettlementOwner) .filter(Objects::nonNull) .distinct().toList();
     }
 
     public List<Edge> getEdges(HexTile tile) {

@@ -90,7 +90,7 @@ class TurnServiceTest {
     }
 
     private ResourceType resourceOf(HexTile tile) {
-        return ResourceType.valueOf(tile.getHexType().name());
+        return tile.getHexType().getResource();
     }
 
     private HexTile hexWithoutRobber() {
@@ -205,6 +205,7 @@ class TurnServiceTest {
     @Test
     void moveRobberMovesItAndStealsOneCard() {
         HexTile target = hexWithoutRobber();
+        board.placeSettlement(board.getIntersections(target).get(0), bob);
         bob.getHand().add(ResourceType.ORE, 3);
 
         turns.moveRobber(target, bob);
@@ -216,7 +217,9 @@ class TurnServiceTest {
 
     @Test
     void moveRobberStealsNothingFromAnEmptyHand() {
-        turns.moveRobber(hexWithoutRobber(), bob);
+        HexTile target = hexWithoutRobber();
+        board.placeSettlement(board.getIntersections(target).get(0), bob);
+        turns.moveRobber(target, bob);
 
         assertEquals(0, alice.getHand().totalAmountOfCards());
     }
@@ -229,6 +232,36 @@ class TurnServiceTest {
 
         assertSame(target, board.getRobber().getCurrHexTile());
         assertEquals(0, alice.getHand().totalAmountOfCards());
+    }
+
+    @Test
+    void robberRejectsVictimWithoutBuildingOnChosenHex() {
+        HexTile target = hexWithoutRobber();
+        HexTile start = board.getRobber().getCurrHexTile();
+        Intersection elsewhere = board.getIntersections().stream()
+                .filter(spot -> !board.getIntersections(target).contains(spot))
+                .findFirst().orElseThrow();
+        board.placeSettlement(elsewhere, bob);
+        bob.getHand().add(ResourceType.ORE, 3);
+
+        assertThrows(IllegalArgumentException.class, () -> turns.moveRobber(target, bob));
+        assertSame(start, board.getRobber().getCurrHexTile());
+        assertEquals(3, bob.getHand().amountOfCards(ResourceType.ORE));
+        assertEquals(0, alice.getHand().totalAmountOfCards());
+    }
+
+    @Test
+    void robberCanStealFromCityOwnerOnChosenHex() {
+        HexTile target = hexWithoutRobber();
+        Intersection spot = board.getIntersections(target).get(0);
+        board.placeSettlement(spot, bob);
+        board.upgradeToCity(spot, bob);
+        bob.getHand().add(ResourceType.ORE, 1);
+
+        turns.moveRobber(target, bob);
+
+        assertEquals(1, alice.getHand().amountOfCards(ResourceType.ORE));
+        assertEquals(0, bob.getHand().totalAmountOfCards());
     }
 
     @Test
@@ -422,6 +455,34 @@ class TurnServiceTest {
     }
 
     @Test
+    void buildSettlementRejectsDisconnectedIntersectionWithoutCharging() {
+        Intersection spot = board.getIntersections().get(0);
+        giveEachResource(alice, 2);
+
+        assertThrows(IllegalArgumentException.class, () -> turns.buildSettlement(spot));
+        assertNull(board.getSettlementOwner(spot));
+        assertEquals(10, alice.getHand().totalAmountOfCards());
+        assertEquals(19, bankHolds(ResourceType.WOOD));
+    }
+
+    @Test
+    void buildSettlementRejectsConnectionToOpponentRoad() {
+        Intersection home = board.getIntersections().get(0);
+        Edge firstRoad = edgeAt(home, null);
+        Intersection middle = otherEnd(firstRoad, home);
+        Edge secondRoad = edgeAt(middle, firstRoad);
+        Intersection target = otherEnd(secondRoad, middle);
+        board.placeSettlement(home, bob);
+        board.placeRoad(firstRoad, bob);
+        board.placeRoad(secondRoad, bob);
+        giveEachResource(alice, 2);
+
+        assertThrows(IllegalArgumentException.class, () -> turns.buildSettlement(target));
+        assertNull(board.getSettlementOwner(target));
+        assertEquals(10, alice.getHand().totalAmountOfCards());
+    }
+
+    @Test
     void buildSettlementThrowsWhenThePlayerCannotAffordIt() {
         Intersection spot = board.getIntersections().get(0);
 
@@ -539,6 +600,7 @@ class TurnServiceTest {
         bob.getHand().add(ResourceType.BRICK, 1);
         choices.robberHex = hexWithoutRobber();
         choices.victim = bob;
+        board.placeSettlement(board.getIntersections(choices.robberHex).get(0), bob);
 
         turns.playDevelopmentCard(DevelopmentCardType.KNIGHT, choices);
 

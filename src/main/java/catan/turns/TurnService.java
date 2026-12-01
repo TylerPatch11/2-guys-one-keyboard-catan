@@ -50,10 +50,10 @@ public class TurnService {
         //need to find tile with the number
         for (HexTile tile : board.findTileWithNumber(roll)) {
             // the robber blocks the hex it is sitting on
-            if (tile == robber.getCurrHexTile()) {
+            if (tile == robber.getCurrHexTile() || !tile.getHexType().producesResources()) {
                 continue;
             }
-            ResourceType resource = ResourceType.valueOf(tile.getHexType().name()); //converts
+            ResourceType resource = tile.getHexType().getResource();
 
             for (Intersection spot : board.getIntersections(tile)) {
                 Player owner = board.getSettlementOwner(spot);
@@ -103,11 +103,17 @@ public class TurnService {
     }
 
     public void moveRobber(HexTile hex, Player victim){
+        if (hex == null || !game.getBoard().getTiles().contains(hex)) {
+            throw new IllegalArgumentException("Choose a hex on the board");
+        }
         if(hex == robber.getCurrHexTile()){
             throw new IllegalArgumentException("The robber must move to a different hex");
         }
         if(victim == game.getCurrentPlayer()){
             throw new IllegalArgumentException("You cannot steal from yourself");
+        }
+        if (victim != null && !game.getBoard().getPlayersOnHex(hex).contains(victim)) {
+            throw new IllegalArgumentException("Victim must own a building on the chosen hex");
         }
         robber.moveRobberHex(hex);
         if (victim != null && victim.getHand().totalAmountOfCards() > 0) {
@@ -150,11 +156,14 @@ public class TurnService {
 
     public void buildSettlement(Intersection spot){ 
         if(game.getCurrentPlayer().getHand().canAfford(BuildCost.SETTLEMENT.getCost())){
+            if (!game.getBoard().hasRoadConnection(spot, game.getCurrentPlayer())) {
+                throw new IllegalArgumentException("Settlement must connect to your existing road");
+            }
             game.getBoard().placeSettlement(spot, game.getCurrentPlayer());
             game.getCurrentPlayer().getHand().removeAll(BuildCost.SETTLEMENT.getCost());
             game.getBank().collect(BuildCost.SETTLEMENT.getCost());
         } else {
-            throw new IllegalStateException("Player does not meet required resources, 1 Sheep, 1 Wheat, 1 Brick, and 1 Sheep");
+            throw new IllegalStateException("Player does not meet required resources, 1 Wood, 1 Wheat, 1 Brick, and 1 Sheep");
         }
     }
 

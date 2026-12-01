@@ -78,6 +78,29 @@ class GameSessionTest {
         }
     }
 
+    private Intersection connectedSettlementSpot(Player player) {
+        Board board = board();
+        for (Intersection spot : board.getIntersections()) {
+            if (board.getSettlementOwner(spot) != null || BoardLookup.neighbours(board, spot).stream()
+                    .anyMatch(near -> board.getSettlementOwner(near) != null)) {
+                continue;
+            }
+            if (board.hasRoadConnection(spot, player)) {
+                return spot;
+            }
+            for (Edge edge : board.getEdges()) {
+                if (board.getRoadOwner(edge) != null) continue;
+                Intersection other = edge.first() == spot ? edge.second()
+                        : edge.second() == spot ? edge.first() : null;
+                if (other != null && board.hasRoadConnection(other, player)) {
+                    board.placeRoad(edge, player);
+                    return spot;
+                }
+            }
+        }
+        throw new IllegalStateException("No connected settlement spot");
+    }
+
     private Player current() {
         return session.getGame().getCurrentPlayer();
     }
@@ -352,7 +375,7 @@ class GameSessionTest {
         give(alice, ResourceType.BRICK, 1);
         give(alice, ResourceType.WHEAT, 1);
         give(alice, ResourceType.SHEEP, 1);
-        session.buildSettlement(freeSpot().getId());
+        session.buildSettlement(connectedSettlementSpot(alice).getId());
         assertEquals(Phase.ACTIONS, session.getPhase());
 
         session.endTurn();
@@ -374,7 +397,7 @@ class GameSessionTest {
         give(alice, ResourceType.BRICK, 1);
         give(alice, ResourceType.WHEAT, 1);
         give(alice, ResourceType.SHEEP, 1);
-        session.buildSettlement(freeSpot().getId());
+        session.buildSettlement(connectedSettlementSpot(alice).getId());
         session.setPointsToWin(4);
         assertTrue(session.toJson().contains("Victory target changed"));
         session.endTurn();
