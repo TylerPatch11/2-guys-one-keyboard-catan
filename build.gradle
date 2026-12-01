@@ -54,14 +54,6 @@ tasks.named('jacocoTestReport') {
         html.required = true
         xml.required = true
     }
-}
-
-tasks.named('jacocoTestReport') {
-    dependsOn tasks.named('test')
-    reports {
-        html.required = true
-        xml.required = true
-    }
     classDirectories.setFrom(files(classDirectories.files.collect {
         fileTree(dir: it, exclude: '**/written_by_claude/**')
     }))

@@ -63,15 +63,17 @@ Running the game : `.\gradlew.bat runWeb`
 
 - 133 test all passing
 
+## Rule simplifications
+
+- No trading or ports
+- Fixed board layout
+- The card stolen by the robber is picked with an unseeded Random, so it is not repeatable in tests
+
 ## AI UI Section
 
 Everything in this section was written by Claude (Anthropic's AI coding assistant) and is
 kept separate from the game rules so it is clear which code is ours and which is AI-generated.
 
-## Rule simplifications
-- No trading or ports
-- fixed board layout
-- the robber steals from a random player on the hex
 
 ### Where the AI code lives
 
