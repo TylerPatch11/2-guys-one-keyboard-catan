@@ -447,12 +447,17 @@
       Object.entries(cost).map(([r, n]) => Array(n).fill('<svg class="icon"><use href="#icon-' + r + '"/></svg>').join('')).join('') +
       '</span></div>').join('');
 
+    // One regex pass over the escaped text, longest names first and whole words only,
+    // so a short name like "o" never matches inside another name, a word, or inserted markup.
+    const byName = new Map(state.players.map((p) => [escapeHtml(p.name), p]));
+    const names = [...byName.keys()].sort((a, b) => b.length - a.length).map(escapeRegex);
+    const namePattern = names.length ? new RegExp('(?<![\\w])(' + names.join('|') + ')(?![\\w])', 'g') : null;
     $('log').innerHTML = state.log.slice().reverse().map((entry) => {
       let text = escapeHtml(entry.text);
-      state.players.forEach((p) => {
-        const name = escapeHtml(p.name);
-        text = text.split(name).join('<span class="who" style="color:' + COLOURS[p.colour] + '">' + name + '</span>');
-      });
+      if (namePattern) {
+        text = text.replace(namePattern, (name) =>
+          '<span class="who" style="color:' + COLOURS[byName.get(name).colour] + '">' + name + '</span>');
+      }
       return '<div class="entry">' + text + '</div>';
     }).join('');
   }
@@ -654,6 +659,10 @@
     box.className = 'toast' + (info ? ' info' : '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+  }
+
+  function escapeRegex(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   function escapeHtml(text) {
