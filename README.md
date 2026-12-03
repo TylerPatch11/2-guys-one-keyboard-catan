@@ -20,28 +20,60 @@ Running the game : `.\gradlew.bat runWeb`
 
 # Code Review
 
-### Patterns Used
+## Patterns Used
 
-- `Builder Pattern` :
-- `Iterator Pattern` : Used in GameSetupService in the constructor to iterate over the players in the game to build the order of placements in order to satisfy the snake logic of placing settlements and roads.
+### 1. Builder Pattern
 
+- GameBuilder : we add player names with a chained addPlayer, then build() checks there are 3 or 4 players and puts together the players, board, bank, and shuffled dev card deck into a Game. Lines 12-31
+- Board.Builder : a nested static builder inside Board with a private constructor, you get one from Board.getNewBuilder. It takes a HexTileFactory and lays out the 19 tiles, 54 intersections, and 72 edges. Lines 127-152
 
+### 2. Factory Pattern
 
-### UML
+- HexTileFactory : createHexTile(type, token) makes the tiles from the HexType enum. The board builder calls it on Board.java line 165
+- DevelopmentCardFactory : create(type) makes one card and createShuffledDeck() builds the full 25 card deck using how many copies each type has
+- DevelopmentCardType : the effect() method is a small factory method that maps each enum value to its effect object
+
+### 3. Strategy Pattern
+
+- DevelopmentCardEffect is the strategy interface. Knight, Monopoly, RoadBuilding, YearOfPleanty, and VictoryPoint each implement it
+- TurnService picks the strategy at runtime and calls it on line 192 so the turn logic never has to switch on the card type
+
+### 4. Iterator Pattern
+
+- GameSetupService uses a ListIterator in the constructor to build the snake placement order. It walks the players forward with hasNext then backwards with hasPrevious so you get 1-2-3-4 then 4-3-2-1
+
+### 5. Dependency Injection
+
+- Dice is an interface, RandomDice is the real one, and TurnService takes a Dice in its constructor. In tests we pass in a fixed die so rolls are repeatable
+- PlayerChoices is an interface the dev cards use to ask the player questions, so the rules never touch the console or web input
+
+## Catan Video Walkthrough
+
+[![Catan demo video](https://img.youtube.com/vi/wRZs6EcK70U/maxresdefault.jpg)](https://youtu.be/wRZs6EcK70U)
+
+## UML
 
 [![Architecture diagram of tylerpatch11/2-guys-one-keyboard-catan](https://gitdiagram.com/tylerpatch11/2-guys-one-keyboard-catan/diagram.png)](https://gitdiagram.com/tylerpatch11/2-guys-one-keyboard-catan?utm_source=readme&utm_medium=picture)
 
 
-### Coverage Screenshot
+## Coverage Screenshot
 
 
-![71% coverage](images/Coverage-catan.png)
+![87% coverage](images/Coverage-catan.png)
 
+- 133 test all passing
+
+## Rule simplifications
+
+- No trading or ports
+- Fixed board layout
+- The card stolen by the robber is picked with an unseeded Random, so it is not repeatable in tests
 
 ## AI UI Section
 
 Everything in this section was written by Claude (Anthropic's AI coding assistant) and is
 kept separate from the game rules so it is clear which code is ours and which is AI-generated.
+
 
 ### Where the AI code lives
 
